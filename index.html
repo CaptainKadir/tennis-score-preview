@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0d1210">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+<title>Tennis Score</title>
+</head>
+<body data-tab="play">
+<header class="top"><h1>Tennis Score</h1><button id="clock" class="clockbtn" aria-label="Match time, tap to pause" hidden></button></header>
+
+<section id="view-play" class="view">
+  <div id="setup" class="stack">
+    <div class="card">
+      <h2>Players</h2>
+      <div class="field"><label for="name0">Player 1</label><select id="name0"></select></div>
+      <div class="field"><label for="name1">Player 2</label><select id="name1"></select></div>
+      <div class="field"><label for="firstServer">Serves first</label><select id="firstServer"></select></div>
+    </div>
+    <div class="card">
+      <h2>Match</h2>
+      <div class="field"><label for="format">Format</label><select id="format"><option value="singles">Singles</option><option value="doubles">Doubles</option></select></div>
+      <div class="field"><label for="noAd">Scoring</label><select id="noAd"><option value="false">Advantage</option><option value="true">No-ad</option></select></div>
+      <div class="field"><label for="sets">Length</label><select id="sets"><option value="1">Best of 1</option><option value="3" selected>Best of 3</option><option value="5">Best of 5</option></select></div>
+      <div class="field"><label for="finalSet">Final set</label><select id="finalSet"><option value="tiebreak">Tiebreak at 6-6</option><option value="super">Super tiebreak to 10</option><option value="advantage">Play on</option></select></div>
+    </div>
+    <button id="start" class="btn primary">Start match</button>
+    <button id="resume" class="btn ghost" hidden>Resume saved match</button>
+    <button id="reopen" class="btn ghost" hidden>Reopen finished match to undo</button>
+    <p class="hint">Apple Watch: open Now Playing. Previous scores Player 1, Next scores Player 2. Play/Pause once repeats the score, twice undoes. Tap the clock to pause it.</p>
+  </div>
+
+  <div id="match" class="stack" hidden>
+    <div id="banner" class="banner" role="status"></div>
+    <div class="board card" id="board">
+      <div class="board-head"><span id="tbBadge" class="badge" hidden>Tiebreak</span><span class="cols"><span>Past sets</span><span>Games</span><span>Pts</span></span></div>
+      <div class="row" id="row0"><span class="ball" aria-hidden="true"></span><span class="name"></span><span class="sets"></span><span class="games"></span><span class="pts"></span></div>
+      <div class="row" id="row1"><span class="ball" aria-hidden="true"></span><span class="name"></span><span class="sets"></span><span class="games"></span><span class="pts"></span></div>
+    </div>
+    <div id="serve" class="serve"></div>
+    <div class="buttons" id="pointButtons">
+      <button id="p1" class="pt p1"><small>Point</small><span></span></button>
+      <button id="p2" class="pt p2"><small>Point</small><span></span></button>
+    </div>
+    <div class="duo">
+      <button id="undo" class="btn ghost">Undo point</button>
+      <button id="editScore" class="btn ghost">Edit score</button>
+    </div>
+    <div id="endActions" class="stack" hidden>
+      <button id="share" class="btn primary">Share result</button>
+      <button id="rematch" class="btn primary">Rematch</button>
+      <button id="again" class="btn ghost">New match</button>
+    </div>
+    <div id="status" class="status"></div>
+    <button id="newMatch" class="link">End match</button>
+  </div>
+</section>
+
+<section id="view-history" class="view" hidden>
+  <h2 class="view-title">History</h2>
+  <div id="backupBanner" class="card banner-card" hidden><span id="backupText"></span><span class="duo2"><button id="backupNow" class="linkbtn">Export</button><button id="backupLater" class="linkbtn muted">Later</button></span></div>
+  <div id="statsBox" class="stack" hidden>
+    <div class="card"><h2>Record</h2><div id="recordList"></div></div>
+    <div class="card"><h2>Head to head</h2><div id="pairList"></div></div>
+  </div>
+  <div id="filterChip" class="chip" hidden><span id="filterText"></span><button id="filterClear" aria-label="Clear filter">✕</button></div>
+  <div id="historyList" class="stack"></div>
+</section>
+
+<section id="view-settings" class="view" hidden>
+  <h2 class="view-title">Settings</h2>
+  <div class="card">
+    <div class="field"><label for="announcer">Announcer</label><select id="announcer"></select></div>
+    <div class="field"><label for="previewVoice">Voice preview</label><button id="previewVoice" class="linkbtn">Play sample</button></div>
+    <div class="field"><label for="voice">Spoken score</label><select id="voice"><option value="true">On</option><option value="false">Off</option></select></div>
+    <div class="field"><label for="headsetUndo">Headset Play/Pause</label><select id="headsetUndo"><option value="true">Twice = undo</option><option value="false">Repeat score only</option></select></div>
+    <div class="field"><label for="theme">Appearance</label><select id="theme"><option value="auto">Automatic</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+  </div>
+  <div class="card"><h2>Help</h2><div class="field"><label for="showWelcome">First-run guide</label><button id="showWelcome" class="linkbtn">Open</button></div>
+    <div class="field"><span class="lbl">App version</span><span id="appVersion" class="hint">…</span></div></div>
+  <div class="card"><h2>Audio tips</h2>
+    <p class="hint">Use a Bluetooth speaker on court. Volume follows the phone's volume buttons. Keep the match screen open for reliable Watch control.</p></div>
+  <div class="card"><h2>Backup</h2>
+    <div class="field"><span class="lbl">Match history</span><span><button id="exportHistory" class="linkbtn">Export</button> <button id="importHistory" class="linkbtn">Import</button></span></div>
+    <input id="importFile" type="file" accept=".json,application/json" hidden>
+    <p class="hint">Export opens the share sheet: choose Save to Files. Import reads that file back, so history survives a reinstall or moves to another phone.</p></div>
+  <button id="clearHistory" class="btn ghost">Clear match history</button>
+</section>
+
+<nav class="tabs">
+  <button data-tab="play" class="tab active" aria-current="page"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5 7c4 2 4 8 0 10M19 7c-4 2-4 8 0 10"/></svg>Play</button>
+  <button data-tab="history" class="tab"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>History</button>
+  <button data-tab="settings" class="tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>Settings</button>
+</nav>
+<dialog id="detail" aria-label="Match details">
+  <div class="stack">
+    <h2 id="dTitleSmall">Match</h2>
+    <div id="dTitle" class="dtitle"></div>
+    <table id="dTable" class="dtable"></table>
+    <div id="dFacts" class="hint"></div>
+    <div class="duo"><button id="dShare" class="btn ghost">Share</button><button id="dDelete" class="btn ghost del">Delete</button></div>
+    <button id="dClose" class="btn primary">Close</button>
+  </div>
+</dialog>
+<dialog id="welcome" aria-label="Welcome guide">
+  <div class="stack">
+    <h2>Welcome</h2>
+    <ol class="steps">
+      <li id="stepInstall"><b>Add to Home Screen.</b> Tap the Share button in Safari, then Add to Home Screen. Open the app from its icon.</li>
+      <li><b>Connect a speaker.</b> Turn the phone volume up. Settings has a Play sample button to test it.</li>
+      <li><b>Use the Apple Watch.</b> Start a match, then open Now Playing on the Watch. Previous scores Player 1, Next scores Player 2. Press Play/Pause once to hear the score, twice to undo.</li>
+      <li><b>Mistakes.</b> Undo point and Edit score are on the match screen.</li>
+    </ol>
+    <button id="welcomeDone" class="btn primary">Got it</button>
+  </div>
+</dialog>
+<dialog id="editor" aria-label="Edit score">
+  <div class="stack">
+    <h2>Edit score</h2>
+    <div class="field"><label for="eSets">Finished sets</label><input id="eSets" placeholder="6-4, 3-6" autocomplete="off" autocapitalize="off"></div>
+    <div class="erow ehead"><span></span><span>Games</span><span id="ePtsHead">Points</span></div>
+    <div class="erow"><span id="eN0"></span><input id="eG0" type="number" inputmode="numeric" min="0" max="99"><select id="eP0" class="ept"></select><input id="eT0" class="etb" type="number" inputmode="numeric" min="0" max="99"></div>
+    <div class="erow"><span id="eN1"></span><input id="eG1" type="number" inputmode="numeric" min="0" max="99"><select id="eP1" class="ept"></select><input id="eT1" class="etb" type="number" inputmode="numeric" min="0" max="99"></div>
+    <div class="field"><label for="eServer">Serving</label><select id="eServer"></select></div>
+    <div class="field" id="ePartnerRow"><label for="ePartner">Serving partner</label><select id="ePartner"><option value="0">Partner 1</option><option value="1">Partner 2</option></select></div>
+    <div class="duo"><button id="eCancel" class="btn ghost">Cancel</button><button id="eSave" class="btn primary">Save</button></div>
+    <p class="hint">You can undo an edit. To start a tiebreak, set games to 6-6 and save, then reopen to enter tiebreak points.</p>
+  </div>
+</dialog>
+<div id="toast" class="toast" role="status"></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
